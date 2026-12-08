@@ -1,0 +1,25 @@
+# Locadora de Veículos
+
+Trabalho final da disciplina de Banco de Dados — IFRN Campus Pau dos Ferros.
+
+Banco de dados para controlar clientes, veículos, categorias, locações, manutenções, acessórios e funcionários de uma locadora de veículos.
+
+## Integrantes
+
+- Almerinda Ventura
+- Kellyson Raphael
+- Klebeson Rodrigues
+- Matheus Couto
+
+## Schema
+
+![Schema do banco](docs/schema.png)
+
+## Estrutura
+
+```
+docs/
+  schema.png                # diagrama do schema
+sql/
+  01_criacao_tabelas.sql    # criação das tabelas e restrições
+```
