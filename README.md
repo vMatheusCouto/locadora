@@ -20,6 +20,7 @@ Banco de dados para controlar clientes, veículos, categorias, locações, manut
 ```
 docs/
   schema.png                # diagrama do schema
+  DER_Locadora.drawio       # DER conceitual editável (draw.io)
 sql/
   01_criacao_tabelas.sql    # criação das tabelas e restrições
 ```
