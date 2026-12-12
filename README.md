@@ -23,4 +23,5 @@ docs/
   DER_Locadora.drawio       # DER conceitual editável (draw.io)
 sql/
   01_criacao_tabelas.sql    # criação das tabelas e restrições
+  02_insercao_dados.sql     # dados de exemplo (rodar depois do 01)
 ```
