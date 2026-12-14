@@ -7,7 +7,6 @@ Banco de dados para controlar clientes, veículos, categorias, locações, manut
 ## Integrantes
 
 - Almerinda Ventura
-- Kellyson Raphael
 - Klebeson Rodrigues
 - Matheus Couto
 
