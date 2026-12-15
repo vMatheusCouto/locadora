@@ -1,12 +1,10 @@
 # Relatórios – Locadora de Veículos
 
-Os 9 relatórios respondem a perguntas reais dos três perfis do sistema: atendentes, equipe de frota e gerência. O SQL completo está em `sql/03_relatorios.sql` e roda sobre o banco criado por `01_criacao_tabelas.sql` e populado por `02_insercao_dados.sql`.
+Os 9 relatórios atendem os três perfis do sistema: atendentes, equipe de frota e gerência. O SQL completo está em `sql/03_relatorios.sql` e roda sobre o banco criado por `01_criacao_tabelas.sql` e populado por `02_insercao_dados.sql`.
 
 Os resultados abaixo foram obtidos no PostgreSQL em 12/12/2026. O Relatório 2 e o Relatório 8 usam `CURRENT_DATE`, então o resultado deles muda conforme a data em que forem executados.
 
-> **Captura de tela:** para a entrega, rodem cada consulta no SGBD do grupo (pgAdmin, DBeaver, MySQL Workbench etc.) e coloquem o print no lugar da tabela de resultado.
-
-| Nº | Recurso exigido | Pergunta | Quem usa |
+| Nº | Recurso | Pergunta | Quem usa |
 |---|---|---|---|
 | 1 | INNER JOIN entre 2 tabelas com LIKE | Quais carros já fizeram troca de óleo? | Equipe de frota |
 | 2 | JOIN entre 3 ou mais tabelas | Quais carros estão na rua e quais estão atrasados? | Atendentes |
@@ -18,13 +16,11 @@ Os resultados abaixo foram obtidos no PostgreSQL em 12/12/2026. O Relatório 2 e
 | 8 | Subconsulta no WHERE com IN e NOT IN | Quem pode receber a promoção de SUV? | Gerência e atendentes |
 | 9 | Subconsulta no FROM | Qual categoria dá mais lucro? | Gerência |
 
----
-
 ## Relatório 1 – Veículos que já fizeram troca de óleo
 
 **Recurso:** INNER JOIN entre 2 tabelas, com LIKE.
 
-**Situação real:** a equipe de frota está montando o calendário de revisões do próximo semestre. Para isso, precisa saber quais carros já trocaram o óleo, quando foi a última troca e quanto custou. Hoje essa informação fica em fichas de papel em cada filial.
+**Situação:** a equipe de frota está montando o calendário de revisões do próximo semestre. Para isso, precisa saber quais carros já trocaram o óleo, quando foi a última troca e quanto custou. Hoje essa informação fica em fichas de papel em cada filial.
 
 **Pergunta:** quais veículos já fizeram troca de óleo, quando e por quanto?
 
@@ -51,15 +47,13 @@ ORDER BY m.data_saida;
 | RGH3D45 | Volkswagen | Gol | Troca de óleo | 2026-06-15 | 260.00 |
 | SEF0L12 | Volkswagen | T-Cross | Troca de óleo e filtros | 2026-09-02 | 340.00 |
 
-**Decisão que apoia:** só 3 dos 15 carros têm troca de óleo registrada. O Mobi está há 8 meses sem trocar, então a frota deve priorizá-lo e agendar os carros que não aparecem na lista.
-
----
+**Decisão:** só 3 dos 15 carros têm troca de óleo registrada. O Mobi está há 8 meses sem trocar, então a frota deve priorizá-lo e agendar os carros que não aparecem na lista.
 
 ## Relatório 2 – Locações em aberto e atrasos
 
 **Recurso:** JOIN entre 3 ou mais tabelas (5 tabelas).
 
-**Situação real:** toda manhã, o atendente precisa saber quais carros estão com clientes, quando cada um deve voltar e quem já está atrasado. Com o cliente atrasado, ele liga para cobrar a devolução. Antes do sistema, um carro chegou a ser reservado para dois clientes porque ninguém sabia que ele ainda não tinha voltado.
+**Situação:** toda manhã, o atendente precisa saber quais carros estão com clientes, quando cada um deve voltar e quem já está atrasado. Com o cliente atrasado, ele liga para cobrar a devolução. Antes do sistema, um carro chegou a ser reservado para dois clientes porque ninguém sabia que ele ainda não tinha voltado.
 
 **Pergunta:** quais carros estão na rua agora, com quem, quem registrou a retirada e quais já passaram da data de devolução?
 
@@ -92,15 +86,13 @@ ORDER BY l.data_prevista_devolucao;
 | 11 | Maria Aparecida Silva | 84991110001 | RGJ4E56 | Onix | Juliana Souza | Filial Centro | 2026-12-09 10:00 | 2026-12-14 | no prazo |
 | 20 | Mariana Duarte Silva | 84991110005 | SCD9K01 | Creta | Thiago Pereira | Filial Rodoviária | 2026-12-10 08:30 | 2026-12-15 | no prazo |
 
-**Decisão que apoia:** a Filial Centro deve ligar hoje para a Distribuidora Nordeste Bebidas, 2 dias atrasada com a Strada, e avisar que a multa (RN 11) já está correndo. O Onix e o Creta não podem ser oferecidos antes de 14 e 15/12.
-
----
+**Decisão:** a Filial Centro deve ligar hoje para a Distribuidora Nordeste Bebidas, 2 dias atrasada com a Strada, e avisar que a multa (RN 11) já está correndo. O Onix e o Creta não podem ser oferecidos antes de 14 e 15/12.
 
 ## Relatório 3 – Descontos dados em acessórios
 
 **Recurso:** JOIN passando pela tabela associativa do N:N (`locacao_acessorio`).
 
-**Situação real:** o preço de tabela de cada acessório fica em `acessorio.valor_padrao`, mas o atendente pode cobrar menos na hora da locação. A gerência quer saber se esses descontos seguem alguma regra ou se cada atendente está fazendo o que quer.
+**Situação:** o preço de tabela de cada acessório fica em `acessorio.valor_padrao`, mas o atendente pode cobrar menos na hora da locação. A gerência quer saber se esses descontos seguem alguma regra ou se cada atendente decide por conta própria.
 
 **Pergunta:** em quais locações os acessórios foram cobrados abaixo do preço de tabela, para quem e de quanto foi o desconto?
 
@@ -134,15 +126,13 @@ ORDER BY c.nome, l.id_locacao;
 | 23 | Construtora Alto Oeste | Seguro adicional | 1 | 45.00 | 40.00 | 5.00 |
 | 13 | Distribuidora Nordeste Bebidas | Seguro adicional | 1 | 45.00 | 40.00 | 5.00 |
 
-**Decisão que apoia:** todos os descontos são de R$ 5,00 no seguro adicional e só para empresas. Isso mostra uma prática informal que a gerência pode oficializar como "seguro empresarial a R$ 40,00" ou suspender.
-
----
+**Decisão:** todos os descontos são de R$ 5,00 no seguro adicional e só para empresas. A gerência pode tornar esse preço oficial para empresas ou acabar com o desconto.
 
 ## Relatório 4 – Locações e gasto por cliente, incluindo quem nunca alugou
 
 **Recurso:** LEFT JOIN mantendo quem não tem correspondência.
 
-**Situação real:** a gerência quer uma visão completa da carteira de clientes: quem aluga muito, quem aluga pouco e quem fez cadastro mas nunca alugou. Com um `INNER JOIN`, os clientes sem locação sumiriam do relatório, e são justamente eles o público de uma campanha de primeira locação.
+**Situação:** a gerência quer uma visão completa da carteira de clientes: quem aluga muito, quem aluga pouco e quem fez cadastro mas nunca alugou. Com um `INNER JOIN`, os clientes sem locação sumiriam do relatório, e são justamente eles o público de uma campanha de primeira locação.
 
 **Pergunta:** quantas locações cada cliente fez e quanto gastou, incluindo quem se cadastrou e nunca alugou?
 
@@ -193,15 +183,13 @@ ORDER BY qtd_locacoes DESC, total_gasto DESC;
 
 (O total gasto soma só as locações já encerradas. As que estão em aberto ainda não têm valor final.)
 
-**Decisão que apoia:** 5 dos 20 clientes nunca alugaram e devem receber uma oferta de primeira locação. Já a Construtora Alto Oeste sozinha gastou R$ 5.280,00, o que justifica um contrato corporativo.
-
----
+**Decisão:** 5 dos 20 clientes nunca alugaram e devem receber uma oferta de primeira locação. Já a Construtora Alto Oeste sozinha gastou R$ 5.280,00, o que justifica um contrato corporativo.
 
 ## Relatório 5 – Veículos parados no último trimestre
 
 **Recurso:** LEFT JOIN com IS NULL.
 
-**Situação real:** o minimundo diz que a gerência não sabe "quais carros passam mais tempo parados". Carro parado é dinheiro imobilizado. Ele pode ser remanejado para outra filial, entrar em promoção ou até ser vendido.
+**Situação:** o minimundo diz que a gerência não sabe "quais carros passam mais tempo parados". Um carro parado pode ser remanejado para outra filial, entrar em promoção ou até ser vendido.
 
 **Pergunta:** quais veículos ficaram parados, sem nenhuma locação desde 01/09/2026?
 
@@ -234,15 +222,13 @@ ORDER BY fi.nome, c.nome;
 | RGH3D45 | Gol | Econômico | Filial Rodoviária | manutencao | 51800 |
 | SNP4Q56 | Onix Plus | Intermediário | Filial Rodoviária | disponivel | 50 |
 
-**Decisão que apoia:** 4 carros estão disponíveis e mesmo assim não saíram em 3 meses. O Onix Plus, com 50 km, nunca foi alugado. Eles são candidatos a promoção ou a remanejamento para a filial com mais procura (Relatório 6). O Kicks e o Gol estão parados por manutenção.
-
----
+**Decisão:** 4 carros estão disponíveis e mesmo assim não saíram em 3 meses. O Onix Plus, com 50 km, nunca foi alugado. Eles são candidatos a promoção ou a remanejamento para a filial com mais procura (Relatório 6). O Kicks e o Gol estão parados por manutenção.
 
 ## Relatório 6 – Faturamento por filial
 
 **Recurso:** JOIN com função de agregação e GROUP BY.
 
-**Situação real:** a empresa tem 3 filiais e a gerência precisa comparar o desempenho delas para decidir onde colocar mais carros e mais atendentes. Antes, cada filial tinha a própria planilha e os números não eram comparáveis.
+**Situação:** a empresa tem 3 filiais e a gerência precisa comparar o desempenho delas para decidir onde colocar mais carros e mais atendentes. Antes, cada filial tinha a própria planilha e os números não eram comparáveis.
 
 **Pergunta:** quanto cada filial faturou com locações já encerradas, quantas locações fez e qual o valor médio por locação?
 
@@ -278,15 +264,13 @@ ORDER BY faturamento DESC;
 | Filial Rodoviária | 7 | 6988.00 | 998.29 | 510.00 |
 | Filial Aeroporto | 6 | 6733.00 | 1122.17 | 0.00 |
 
-**Decisão que apoia:** a Filial Centro faturou quase o dobro das outras e deve receber os carros parados do Relatório 5. A Filial Aeroporto tem o maior ticket médio e nenhum atraso, então vale manter nela os carros de categoria mais alta.
-
----
+**Decisão:** a Filial Centro foi a que mais faturou e deve receber os carros parados do Relatório 5. A Filial Aeroporto tem o maior ticket médio e nenhum atraso, então vale manter nela os carros de categoria mais alta.
 
 ## Relatório 7 – Clientes frequentes
 
 **Recurso:** JOIN com GROUP BY e HAVING.
 
-**Situação real:** a gerência quer criar um programa de fidelidade e, para isso, precisa saber quem são os clientes mais frequentes, segundo o próprio minimundo. Ficou definido que é frequente quem alugou 3 vezes ou mais.
+**Situação:** a gerência quer criar um programa de fidelidade e, para isso, precisa saber quem são os clientes mais frequentes. Aqui, frequente é quem alugou 3 vezes ou mais.
 
 **Pergunta:** quais clientes alugaram 3 vezes ou mais?
 
@@ -318,15 +302,13 @@ ORDER BY qtd_locacoes DESC, total_gasto DESC;
 
 (O total gasto da Maria não inclui a locação 11, que ainda está em aberto.)
 
-**Decisão que apoia:** esses 3 clientes formam a primeira turma do programa de fidelidade, por exemplo com uma diária grátis a cada 3 locações. O José Carlos não aluga desde setembro e merece um contato de reativação.
-
----
+**Decisão:** esses 3 clientes podem ser os primeiros do programa de fidelidade. O José Carlos não aluga desde setembro, então vale entrar em contato com ele.
 
 ## Relatório 8 – Público para a promoção de SUV
 
 **Recurso:** subconsulta no WHERE com IN e NOT IN.
 
-**Situação real:** a categoria SUV é a que mais dá lucro (Relatório 9), e a gerência quer lançar uma promoção "experimente um SUV" para pessoas físicas. Não adianta mandar a oferta para quem já aluga SUV, para quem nunca alugou nada ou para quem está com a CNH vencida e não pode retirar o carro (RN 7).
+**Situação:** a categoria SUV é a que mais dá lucro (Relatório 9), e a gerência quer lançar uma promoção "experimente um SUV" para pessoas físicas. Não adianta mandar a oferta para quem já aluga SUV, para quem nunca alugou nada ou para quem está com a CNH vencida e não pode retirar o carro (RN 7).
 
 **Pergunta:** quais clientes pessoa física já alugaram conosco, estão com a CNH em dia e nunca alugaram um SUV?
 
@@ -361,15 +343,13 @@ ORDER BY c.nome;
 
 (O Antônio Batista também já alugou e nunca pegou SUV, mas ficou de fora porque a CNH dele venceu em 30/06/2026.)
 
-**Decisão que apoia:** a promoção vai para estas 3 clientes. A Francisca não tem e-mail, então o contato com ela precisa ser por telefone.
-
----
+**Decisão:** a promoção vai para estas 3 clientes. A Francisca não tem e-mail, então o contato com ela precisa ser por telefone.
 
 ## Relatório 9 – Lucro por categoria
 
 **Recurso:** subconsulta no FROM.
 
-**Situação real:** é a pergunta central do minimundo: a gerência "não consegue saber quais categorias dão mais lucro". Olhar só o faturamento engana, porque uma categoria pode faturar muito e gastar muito com oficina. É preciso descontar o custo das manutenções.
+**Situação:** hoje a gerência não consegue saber quais categorias dão mais lucro. Só o faturamento não responde, porque uma categoria pode faturar muito e gastar muito com oficina. É preciso descontar o custo das manutenções.
 
 **Pergunta:** qual categoria dá mais lucro, comparando o faturamento das locações com o custo de manutenção dos carros dela?
 
@@ -410,4 +390,4 @@ ORDER BY lucro DESC;
 
 (As manutenções em aberto ainda não têm custo e não entram na soma.)
 
-**Decisão que apoia:** o SUV é a categoria mais lucrativa, com R$ 5.603,00, e deve ter prioridade na próxima compra de carros. O Utilitário tem o maior custo de oficina em proporção ao que fatura, então é o primeiro a ter o preço revisto. A categoria Executivo ainda não tem carros, e o resultado não justifica comprá-los por enquanto.
+**Decisão:** o SUV é a categoria mais lucrativa, com R$ 5.603,00, e deve ter prioridade na próxima compra de carros. O Utilitário tem o maior custo de oficina em proporção ao que fatura, então é o primeiro a ter o preço revisto. A categoria Executivo ainda não tem carros, e o resultado não justifica comprá-los por enquanto.

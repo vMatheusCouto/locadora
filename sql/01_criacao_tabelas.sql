@@ -1,10 +1,3 @@
--- =============================================================
--- Locadora de Veículos - criação das tabelas
--- Coerente com o minimundo e com o DER (docs/DER_Locadora.drawio)
--- =============================================================
-
--- ---------- Tabelas de domínio / independentes ----------
-
 CREATE TABLE IF NOT EXISTS categoria (
 	id_categoria int PRIMARY KEY,
 	nome varchar(30) NOT NULL UNIQUE,
@@ -37,8 +30,6 @@ CREATE TABLE IF NOT EXISTS acessorio (
 	CONSTRAINT ck_acessorio_valor CHECK (valor_padrao > 0)
 );
 
--- ---------- Cliente (especialização total e exclusiva) ----------
-
 CREATE TABLE IF NOT EXISTS cliente (
 	id_cliente int PRIMARY KEY,
 	nome varchar(100) NOT NULL,
@@ -66,8 +57,6 @@ CREATE TABLE IF NOT EXISTS pessoa_juridica (
 	CONSTRAINT fk_pessoa_juridica_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente)
 );
 
--- ---------- Funcionário (RN 6 e RN 12) ----------
-
 CREATE TABLE IF NOT EXISTS funcionario (
 	matricula int PRIMARY KEY,
 	nome varchar(100) NOT NULL,
@@ -81,8 +70,6 @@ CREATE TABLE IF NOT EXISTS funcionario (
 	CONSTRAINT fk_funcionario_supervisor FOREIGN KEY (matricula_supervisor) REFERENCES funcionario (matricula),
 	CONSTRAINT ck_funcionario_supervisor CHECK (matricula_supervisor <> matricula)
 );
-
--- ---------- Veículo (RN 1 e RN 2) ----------
 
 CREATE TABLE IF NOT EXISTS veiculo (
 	placa char(7) PRIMARY KEY,
@@ -102,8 +89,6 @@ CREATE TABLE IF NOT EXISTS veiculo (
 	CONSTRAINT ck_veiculo_situacao CHECK (situacao IN ('disponivel', 'alugado', 'manutencao'))
 );
 
--- ---------- Locação (RN 3, 4, 5, 6, 9 e 11) ----------
-
 CREATE TABLE IF NOT EXISTS locacao (
 	id_locacao int PRIMARY KEY,
 	id_cliente int NOT NULL,
@@ -114,8 +99,8 @@ CREATE TABLE IF NOT EXISTS locacao (
 	km_saida int NOT NULL,
 	data_hora_devolucao timestamp,
 	km_devolucao int,
-	valor_diaria decimal(10, 2) NOT NULL,   -- copiado da categoria na retirada (RN 9)
-	valor_multa decimal(10, 2) NOT NULL DEFAULT 0,  -- 1 diária por dia de atraso (RN 11)
+	valor_diaria decimal(10, 2) NOT NULL,
+	valor_multa decimal(10, 2) NOT NULL DEFAULT 0,
 	valor_final decimal(10, 2),
 
 	CONSTRAINT fk_locacao_cliente FOREIGN KEY (id_cliente) REFERENCES cliente (id_cliente),
@@ -124,13 +109,11 @@ CREATE TABLE IF NOT EXISTS locacao (
 	CONSTRAINT ck_locacao_data_prevista CHECK (data_prevista_devolucao >= CAST(data_hora_saida AS date)),
 	CONSTRAINT ck_locacao_data_devolucao CHECK (data_hora_devolucao >= data_hora_saida),
 	CONSTRAINT ck_locacao_km_saida CHECK (km_saida >= 0),
-	CONSTRAINT ck_locacao_km_devolucao CHECK (km_devolucao >= km_saida),  -- RN 3
+	CONSTRAINT ck_locacao_km_devolucao CHECK (km_devolucao >= km_saida),
 	CONSTRAINT ck_locacao_diaria CHECK (valor_diaria > 0),
 	CONSTRAINT ck_locacao_multa CHECK (valor_multa >= 0),
 	CONSTRAINT ck_locacao_valor_final CHECK (valor_final >= 0)
 );
-
--- ---------- Manutenção (RN 10) ----------
 
 CREATE TABLE IF NOT EXISTS manutencao (
 	id_manutencao int PRIMARY KEY,
@@ -149,8 +132,6 @@ CREATE TABLE IF NOT EXISTS manutencao (
 	CONSTRAINT ck_manutencao_custo CHECK (custo >= 0)
 );
 
--- ---------- Associativa N:N locação x acessório (RN 8) ----------
-
 CREATE TABLE IF NOT EXISTS locacao_acessorio (
 	id_locacao int NOT NULL,
 	id_acessorio int NOT NULL,
@@ -163,13 +144,3 @@ CREATE TABLE IF NOT EXISTS locacao_acessorio (
 	CONSTRAINT ck_locacao_acessorio_qtd CHECK (quantidade > 0),
 	CONSTRAINT ck_locacao_acessorio_valor CHECK (valor_cobrado >= 0)
 );
-
--- -------------------------------------------------------------
--- Regras que não cabem em CHECK/FK e devem ser garantidas por
--- trigger ou pela aplicação:
---   RN 2  - veículo com situacao = 'manutencao' não pode ser alugado
---   RN 5  - um veículo não pode ter duas locações com data_hora_devolucao nula
---   RN 7  - pessoa física só aluga se validade_cnh >= data da retirada
---   Especialização exclusiva: um id_cliente não pode estar em
---   pessoa_fisica e pessoa_juridica ao mesmo tempo
--- -------------------------------------------------------------

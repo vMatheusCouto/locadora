@@ -1,10 +1,3 @@
--- =============================================================
--- Locadora de Veículos - inserção de dados de exemplo
--- Rodar depois de 01_criacao_tabelas.sql
--- Data de referência dos dados: 12/12/2026
--- =============================================================
-
--- Categoria Executivo fica sem veículos (RN 1: categoria pode ter nenhum veículo)
 INSERT INTO categoria (id_categoria, nome, valor_diaria, descricao) VALUES
 	(1, 'Econômico', 120.00, 'Carros compactos, 4 portas, motor 1.0'),
 	(2, 'Intermediário', 170.00, 'Hatch e sedã médios, motor 1.0 turbo ou 1.6'),
@@ -17,7 +10,6 @@ INSERT INTO filial (id_filial, nome, endereco, cidade, telefone) VALUES
 	(2, 'Filial Rodoviária', 'Av. Getúlio Vargas, 845', 'Pau dos Ferros', '8433510002'),
 	(3, 'Filial Aeroporto', 'Rodovia BR-405, km 3', 'Pau dos Ferros', '8433510003');
 
--- Oficinas 8, 9 e 10 ainda não fizeram nenhuma manutenção
 INSERT INTO oficina (id_oficina, nome, cnpj, telefone) VALUES
 	(1, 'Auto Center Alto Oeste', '11222333000101', '8433520101'),
 	(2, 'Mecânica São José', '11222333000102', '8433520102'),
@@ -30,8 +22,6 @@ INSERT INTO oficina (id_oficina, nome, cnpj, telefone) VALUES
 	(9, 'Funilaria Martins', '11222333000109', '8433520109'),
 	(10, 'Lava-Jato e Estética Brilho', '11222333000110', '8433520110');
 
--- valor_padrao = preço de tabela cobrado uma vez por locação
--- Acessórios 9 e 10 nunca foram contratados
 INSERT INTO acessorio (id_acessorio, nome, valor_padrao) VALUES
 	(1, 'Cadeirinha infantil', 15.00),
 	(2, 'Bebê conforto', 15.00),
@@ -44,7 +34,6 @@ INSERT INTO acessorio (id_acessorio, nome, valor_padrao) VALUES
 	(9, 'Rack de teto', 35.00),
 	(10, 'Suporte para bicicleta', 30.00);
 
--- Clientes 9, 10, 15, 19 e 20 estão só cadastrados, sem locações (RN 4)
 INSERT INTO cliente (id_cliente, nome, telefone, email, endereco) VALUES
 	(1, 'Maria Aparecida Silva', '84991110001', 'maria.silva@email.com', 'Rua das Flores, 10'),
 	(2, 'José Carlos Nogueira', '84991110002', 'jose.nogueira@email.com', 'Rua São Benedito, 45'),
@@ -67,8 +56,6 @@ INSERT INTO cliente (id_cliente, nome, telefone, email, endereco) VALUES
 	(19, 'Farmácia Popular Pau dos Ferros', '8433530019', NULL, 'Praça da Matriz, 5'),
 	(20, 'Eventos & Festas Oeste', '8433530020', 'contato@eventosoeste.com.br', 'Rua São Sebastião, 77');
 
--- Antônio Batista (8) está com a CNH vencida desde 30/06/2026 (RN 7):
--- a única locação dele é de março, quando a CNH ainda valia
 INSERT INTO pessoa_fisica (id_cliente, cpf, num_cnh, validade_cnh, data_nascimento) VALUES
 	(1, '11122233301', '50010020001', '2029-05-10', '1985-03-12'),
 	(2, '11122233302', '50010020002', '2028-11-20', '1978-07-30'),
@@ -93,8 +80,6 @@ INSERT INTO pessoa_juridica (id_cliente, cnpj, razao_social, inscricao_estadual)
 	(19, '22333444000119', 'Farmácia Popular Pau dos Ferros ME', '200111119'),
 	(20, '22333444000120', 'Eventos & Festas Oeste Ltda', '200111120');
 
--- Carlos Mendes (100) não tem supervisor (RN 12)
--- Rafael Gomes (109), recém-contratado, ainda não registrou locações
 INSERT INTO funcionario (matricula, nome, cpf, cargo, telefone, id_filial, matricula_supervisor) VALUES
 	(100, 'Carlos Mendes', '33344455501', 'Gerente geral', '84992220100', 1, NULL),
 	(101, 'Patrícia Lima', '33344455502', 'Gerente de filial', '84992220101', 1, 100),
@@ -109,8 +94,6 @@ INSERT INTO funcionario (matricula, nome, cpf, cargo, telefone, id_filial, matri
 	(110, 'Diego Martins', '33344455511', 'Equipe de frota', '84992220110', 1, 101),
 	(111, 'Camila Ferreira', '33344455512', 'Equipe de frota', '84992220111', 2, 102);
 
--- situacao: alugado = tem locação em aberto; manutencao = tem manutenção em aberto
--- Onix Plus (SNP4Q56) nunca foi alugado; km_atual = última km registrada
 INSERT INTO veiculo (placa, chassi, marca, modelo, ano, cor, km_atual, situacao, id_categoria, id_filial) VALUES
 	('QXA1B23', '9BD341A5XPY000001', 'Fiat', 'Mobi', 2023, 'Branco', 19510, 'disponivel', 1, 1),
 	('QXB2C34', '93YRBB00XNJ000002', 'Renault', 'Kwid', 2022, 'Prata', 34300, 'disponivel', 1, 1),
@@ -128,12 +111,6 @@ INSERT INTO veiculo (placa, chassi, marca, modelo, ano, cor, km_atual, situacao,
 	('SNP4Q56', '9BGEP69K0SG000014', 'Chevrolet', 'Onix Plus', 2025, 'Vermelho', 50, 'disponivel', 2, 2),
 	('SRS5R67', '94DFAAP16SB000015', 'Nissan', 'Kicks', 2025, 'Cinza', 4350, 'manutencao', 3, 1);
 
--- Regras usadas nos valores:
---   valor_diaria = diária da categoria na data da retirada (RN 9:
---                  o Econômico custava 110,00 até 30/06/2026 e hoje custa 120,00)
---   valor_multa  = dias de atraso x valor_diaria (RN 11)
---   valor_final  = dias previstos x valor_diaria + valor_multa + acessórios
--- Locações 11, 20 e 24 estão em aberto; a 24 já passou da data prevista
 INSERT INTO locacao (id_locacao, id_cliente, placa, matricula, data_hora_saida, data_prevista_devolucao, km_saida, data_hora_devolucao, km_devolucao, valor_diaria, valor_multa, valor_final) VALUES
 	(1, 1, 'QXA1B23', 104, '2026-02-03 09:00', '2026-02-06', 18000, '2026-02-06 10:00', 18380, 110.00, 0.00, 395.00),
 	(2, 6, 'QXA1B23', 105, '2026-05-10 08:30', '2026-05-12', 18380, '2026-05-14 17:00', 18900, 110.00, 220.00, 455.00),
@@ -164,8 +141,6 @@ INSERT INTO locacao (id_locacao, id_cliente, placa, matricula, data_hora_saida, 
 	(27, 12, 'SLM3P45', 108, '2026-08-20 06:30', '2026-08-30', 85000, '2026-08-30 20:00', 86900, 220.00, 0.00, 2270.00),
 	(28, 2, 'SRS5R67', 104, '2026-01-08 09:00', '2026-01-10', 4000, '2026-01-10 09:00', 4350, 260.00, 0.00, 520.00);
 
--- Manutenções 5 e 13 estão em aberto (sem data de saída e custo ainda não fechado)
--- Veículos 'RPQ7H89', 'SCD9K01', 'SGH1M23', 'SNP4Q56' nunca passaram por manutenção
 INSERT INTO manutencao (id_manutencao, placa, id_oficina, tipo, descricao, data_entrada, data_saida, custo) VALUES
 	(1, 'QXA1B23', 1, 'preventiva', 'Troca de óleo e filtros', '2026-04-10', '2026-04-11', 280.00),
 	(2, 'QXA1B23', 3, 'corretiva', 'Substituição das pastilhas de freio', '2026-10-15', '2026-10-17', 450.00),
@@ -182,7 +157,6 @@ INSERT INTO manutencao (id_manutencao, placa, id_oficina, tipo, descricao, data_
 	(13, 'SRS5R67', 1, 'corretiva', 'Funilaria após colisão leve', '2026-12-05', NULL, NULL),
 	(14, 'RMN6G78', 6, 'preventiva', 'Troca dos quatro pneus', '2026-08-10', '2026-08-10', 1600.00);
 
--- Valor cobrado abaixo do padrão = desconto negociado com cliente empresa (RN 8)
 INSERT INTO locacao_acessorio (id_locacao, id_acessorio, quantidade, valor_cobrado) VALUES
 	(1, 4, 1, 20.00),
 	(1, 5, 1, 45.00),

@@ -1,14 +1,3 @@
--- =============================================================
--- Locadora de Veículos - relatórios para a tomada de decisão
--- Rodar depois de 01_criacao_tabelas.sql e 02_insercao_dados.sql
--- Explicação de cada consulta em docs/relatorios.md
--- =============================================================
-
-
--- -------------------------------------------------------------
--- Relatório 1 - INNER JOIN entre 2 tabelas, com LIKE
--- Quais veículos já fizeram troca de óleo, quando e por quanto?
--- -------------------------------------------------------------
 SELECT v.placa,
        v.marca,
        v.modelo,
@@ -20,12 +9,6 @@ INNER JOIN veiculo v ON v.placa = m.placa
 WHERE m.descricao LIKE '%óleo%'
 ORDER BY m.data_saida;
 
-
--- -------------------------------------------------------------
--- Relatório 2 - JOIN entre 3 ou mais tabelas
--- Quais carros estão na rua agora, com quem, quem registrou a
--- retirada e quais já passaram da data de devolução?
--- -------------------------------------------------------------
 SELECT l.id_locacao,
        c.nome AS cliente,
        c.telefone,
@@ -45,12 +28,6 @@ INNER JOIN filial fi ON fi.id_filial = f.id_filial
 WHERE l.data_hora_devolucao IS NULL
 ORDER BY l.data_prevista_devolucao;
 
-
--- -------------------------------------------------------------
--- Relatório 3 - JOIN passando pela tabela associativa do N:N
--- Em quais locações os acessórios foram cobrados abaixo do preço
--- de tabela, para quem e de quanto foi o desconto?
--- -------------------------------------------------------------
 SELECT l.id_locacao,
        c.nome AS cliente,
        a.nome AS acessorio,
@@ -65,12 +42,6 @@ INNER JOIN cliente c ON c.id_cliente = l.id_cliente
 WHERE la.valor_cobrado < a.valor_padrao
 ORDER BY c.nome, l.id_locacao;
 
-
--- -------------------------------------------------------------
--- Relatório 4 - LEFT JOIN mantendo quem não tem correspondência
--- Quantas locações cada cliente fez e quanto gastou, incluindo
--- quem se cadastrou e nunca alugou?
--- -------------------------------------------------------------
 SELECT c.id_cliente,
        c.nome,
        CASE WHEN pf.id_cliente IS NOT NULL THEN 'Pessoa física'
@@ -83,12 +54,6 @@ LEFT JOIN locacao l ON l.id_cliente = c.id_cliente
 GROUP BY c.id_cliente, c.nome, pf.id_cliente
 ORDER BY qtd_locacoes DESC, total_gasto DESC;
 
-
--- -------------------------------------------------------------
--- Relatório 5 - LEFT JOIN com IS NULL
--- Quais veículos ficaram parados, sem nenhuma locação desde
--- 01/09/2026 (último trimestre)?
--- -------------------------------------------------------------
 SELECT v.placa,
        v.modelo,
        c.nome AS categoria,
@@ -103,12 +68,6 @@ LEFT JOIN locacao l ON l.placa = v.placa
 WHERE l.id_locacao IS NULL
 ORDER BY fi.nome, c.nome;
 
-
--- -------------------------------------------------------------
--- Relatório 6 - JOIN com função de agregação e GROUP BY
--- Quanto cada filial faturou com locações já encerradas, quantas
--- locações fez e qual o valor médio por locação?
--- -------------------------------------------------------------
 SELECT fi.nome AS filial,
        COUNT(l.id_locacao) AS locacoes_encerradas,
        SUM(l.valor_final) AS faturamento,
@@ -121,11 +80,6 @@ WHERE l.data_hora_devolucao IS NOT NULL
 GROUP BY fi.nome
 ORDER BY faturamento DESC;
 
-
--- -------------------------------------------------------------
--- Relatório 7 - JOIN com GROUP BY e HAVING
--- Quais clientes alugaram 3 vezes ou mais (clientes frequentes)?
--- -------------------------------------------------------------
 SELECT c.nome,
        c.telefone,
        c.email,
@@ -138,12 +92,6 @@ GROUP BY c.id_cliente, c.nome, c.telefone, c.email
 HAVING COUNT(l.id_locacao) >= 3
 ORDER BY qtd_locacoes DESC, total_gasto DESC;
 
-
--- -------------------------------------------------------------
--- Relatório 8 - Subconsulta no WHERE com IN e NOT IN
--- Quais clientes pessoa física já alugaram conosco, estão com a CNH
--- em dia e nunca alugaram um SUV?
--- -------------------------------------------------------------
 SELECT c.nome,
        c.telefone,
        c.email,
@@ -160,12 +108,6 @@ WHERE pf.validade_cnh >= CURRENT_DATE
         WHERE cat.nome = 'SUV')
 ORDER BY c.nome;
 
-
--- -------------------------------------------------------------
--- Relatório 9 - Subconsulta no FROM
--- Qual categoria dá mais lucro, comparando o faturamento das
--- locações com o custo de manutenção dos carros dela?
--- -------------------------------------------------------------
 SELECT c.nome AS categoria,
        COALESCE(fat.faturamento, 0) AS faturamento,
        COALESCE(man.custo_manutencao, 0) AS custo_manutencao,

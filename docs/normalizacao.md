@@ -1,10 +1,8 @@
 # Normalização – Locadora de Veículos
 
-A normalização parte da ficha de locação que a locadora preenche hoje em papel e em planilhas, como descreve o minimundo, e a leva até a 3FN em três passos. O resultado são 8 tabelas, todas presentes no modelo lógico (`docs/modelo_logico.md`). As diferenças entre os dois estão explicadas no fim.
+A normalização parte da ficha de locação que a locadora preenche hoje em papel e em planilhas, como descreve o minimundo, e a leva até a 3FN em três passos. O resultado são 8 tabelas, todas presentes no modelo lógico (`docs/modelo_logico.png`). As diferenças entre os dois estão explicadas no fim.
 
 Os dados da ficha são as locações 1, 2, 4, 9, 12 e 18 do script `sql/02_insercao_dados.sql`.
-
----
 
 ## 1. Ficha não normalizada
 
@@ -19,7 +17,7 @@ Cada linha é uma locação. Os acessórios contratados ficam todos numa única 
 | 12 | 02/03/2026 | 06/03/2026 | 11122233305 | Mariana Duarte Silva | 84991110005 | RKL5F67 | HB20 | 2 | Intermediário | 170,00 | 106 | Beatriz Santos | 2 | Filial Rodoviária | 2 - Bebê conforto (1 × 15,00); 5 - Seguro adicional (1 × 45,00) |
 | 18 | 01/08/2026 | 04/08/2026 | 11122233306 | Lucas Almeida | 84991110006 | SAB8J90 | Compass | 3 | SUV | 260,00 | 105 | Marcos Oliveira | 1 | Filial Centro | 4 - GPS (1 × 20,00); 1 - Cadeirinha infantil (2 × 15,00) |
 
-A ficha tem 16 colunas e 6 linhas e contém de propósito os três problemas pedidos:
+A ficha tem três problemas:
 
 | Problema | Onde está na ficha | Forma normal violada |
 |---|---|---|
@@ -46,8 +44,6 @@ Cada dependência foi tirada de uma regra do minimundo.
 | id_acessorio → nome_acessorio | Cada código de acessório tem um nome |
 | (id_locacao, id_acessorio) → quantidade, valor_cobrado | RN 8: quantidade e valor são registrados por acessório em cada locação |
 
----
-
 ## 2. Anomalias
 
 As anomalias aparecem porque a ficha guarda o mesmo fato em várias linhas.
@@ -65,8 +61,6 @@ O mesmo acontece com o telefone do Lucas Almeida, repetido nas locações 2 e 18
 ### Anomalia de exclusão
 
 A locação 12 precisa ser apagada porque foi lançada por engano. Ela é a única linha da ficha que menciona a **Filial Rodoviária**, a funcionária **Beatriz Santos**, o **HB20** e o **Bebê conforto**. Ao apagar a locação, a empresa perde também o registro de que essa filial, essa funcionária, esse carro e esse acessório existem.
-
----
 
 ## 3. Aplicação das formas normais
 
@@ -172,13 +166,11 @@ Agora "o Econômico custa 110,00" está numa única linha, e a anomalia de atual
 7. ACESSORIO(<u>id_acessorio</u>, nome)
 8. LOCACAO_ACESSORIO(<u>#id_locacao</u>, <u>#id_acessorio</u>, quantidade, valor_cobrado)
 
----
-
 ## 4. Comparação com o modelo lógico
 
-As 8 tabelas da 3FN existem no modelo lógico, com as mesmas chaves e os mesmos relacionamentos. A tabela associativa LOCACAO_ACESSORIO saiu idêntica, com PK composta, `quantidade` e `valor_cobrado`. Isso confirma que o DER não tinha redundância nessa parte. Nenhuma correção no modelo foi necessária.
+As 8 tabelas da 3FN existem no modelo lógico, com as mesmas chaves e os mesmos relacionamentos. A tabela associativa LOCACAO_ACESSORIO saiu idêntica, com PK composta, `quantidade` e `valor_cobrado`.
 
-As diferenças se explicam assim:
+As diferenças são estas:
 
 | Diferença | Explicação |
 |---|---|
@@ -188,11 +180,11 @@ As diferenças se explicam assim:
 | ACESSORIO tem `valor_padrao` no modelo | A ficha só registrava o valor cobrado. O preço de tabela depende só do acessório, então fica em ACESSORIO |
 | No modelo, a filial da locação não é uma coluna de LOCACAO | Igual à 3FN: a filial é obtida pelo funcionário que registrou (`matricula → id_filial`). Guardá-la também na locação seria uma dependência transitiva |
 
-### O que fica fora da 3FN de propósito
+### Valores guardados na locação
 
 **`locacao.valor_diaria` (RN 9).** Parece repetir `categoria.valor_diaria`, mas é outro dado: a diária **contratada no dia da retirada**, e não a diária vigente hoje. Ela depende de `id_locacao`, e não de `id_categoria`, então não há dependência transitiva. O banco mostra isso: na ficha, o Econômico custava 110,00; hoje CATEGORIA diz 120,00, e as locações 1, 2 e 4 continuam com 110,00, que foi o que o cliente pagou. Sem essa coluna, mudar o preço da categoria alteraria o valor de locações antigas.
 
-**`locacao.valor_multa` e `locacao.valor_final`.** Esses dois são realmente calculados a partir de outras colunas: a multa vem dos dias de atraso × `valor_diaria` (RN 11), e o valor final vem das diárias, da multa e dos acessórios. Guardá-los é uma redundância controlada, mantida por dois motivos:
+**`locacao.valor_multa` e `locacao.valor_final`.** Esses dois são calculados a partir de outras colunas: a multa vem dos dias de atraso × `valor_diaria` (RN 11), e o valor final vem das diárias, da multa e dos acessórios. Eles ficam fora da 3FN, e foram mantidos por dois motivos:
 
 - **Registro do que foi cobrado:** o minimundo pede que a devolução registre o valor final. Ele funciona como o valor da nota: não pode mudar se alguém corrigir depois um preço ou um acessório.
 - **Desempenho:** os relatórios de faturamento (relatórios 4, 6, 7 e 9) somam esse valor direto, sem recalcular cada locação.
